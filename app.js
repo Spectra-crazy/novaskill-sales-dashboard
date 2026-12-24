@@ -39,6 +39,13 @@ function fmtDec(n) {
   return n.toFixed(1).replace(".", ",");
 }
 
+function pluralPeople(n) {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} человека`;
+  return `${n} человек`;
+}
+
 function pluralHot(n) {
   const mod10 = n % 10;
   const mod100 = n % 100;
@@ -157,9 +164,9 @@ function renderCalc() {
   document.getElementById("calc-hours").textContent = `${fmtDec(hrs)} ч / день`;
   document.getElementById("calc-delta-label").textContent = deltaLabel;
   document.getElementById("calc-delta").textContent = `${delta >= 0 ? "+" : ""}${delta} ч`;
-  document.getElementById("calc-cap").textContent = `${cap} ч команды против ${demand} ч`;
-  document.getElementById("calc-hc").textContent = `${hc52} чел.`;
-  document.getElementById("calc-hc-res").textContent = `с резервом +20%: ${hcRes} чел.`;
+  document.getElementById("calc-cap").textContent = `${cap} ч смены при потребности ${demand} ч`;
+  document.getElementById("calc-hc").textContent = pluralPeople(hc52);
+  document.getElementById("calc-hc-res").textContent = `с резервом: ${pluralPeople(hcRes)}`;
 }
 
 function setupModal() {
