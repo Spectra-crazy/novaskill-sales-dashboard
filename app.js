@@ -1,4 +1,4 @@
-/* NovaSkill Sales Dashboard — Interactive State & Visualizations */
+/* NovaSkill Sales Report — Interactive Logic (Fractal + Apple + Plausible) */
 
 const PERIODS = {
   june: {
@@ -10,8 +10,8 @@ const PERIODS = {
     days: 30,
     warm: 92,
     hot: 9,
-    warmDelta: "База старта",
-    hotDelta: "База старта"
+    warmDelta: "база старта",
+    hotDelta: "база старта"
   },
   july: {
     key: "july",
@@ -22,8 +22,8 @@ const PERIODS = {
     days: 31,
     warm: 127,
     hot: 14,
-    warmDelta: "+38% к июню",
-    hotDelta: "+56% к июню"
+    warmDelta: "↗ +38%",
+    hotDelta: "↗ +56%"
   },
   august: {
     key: "august",
@@ -34,7 +34,7 @@ const PERIODS = {
     days: 31,
     warm: 176,
     hot: 18,
-    warmDelta: "+91% к июню",
+    warmDelta: "↗ +91%",
     hotDelta: "×2,0 к июню"
   }
 };
@@ -43,27 +43,23 @@ const PERIOD_ORDER = ["june", "july", "august"];
 
 const FUNNEL_DATA = {
   warm: {
-    title: "Воронка теплых контактов (на 100 обращений)",
-    pill: "Итоговая CR: 7%",
-    takeaway:
-      "Из 100 теплых контактов 64 начинают диалог, 18 оформляют заказ и 7 полностью оплачивают за 14 дней. Главная точка потерь - переход из диалога в заказ (28%) и 65% автоответов вместо живой квалификации.",
+    note:
+      "Из 100 теплых контактов 64 начинают диалог, 18 оформляют заказ и 7 оплачивают полностью. Основные потери происходят при переходе в заказ (28%) и из-за 65% автоответов.",
     stages: [
-      { name: "Входящие теплые контакты", pct: 100, stepNote: "База" },
-      { name: "Начали диалог", pct: 64, stepNote: "64% от базы" },
-      { name: "Оформили заказ или внесли деньги", pct: 18, stepNote: "28% от диалогов" },
-      { name: "Полностью оплатили за 14 дней", pct: 7, stepNote: "39% от заказов" }
+      { name: "Входящие теплые контакты", pct: 100, step: "база" },
+      { name: "Начали диалог", pct: 64, step: "64% от базы" },
+      { name: "Оформили заказ или внесли деньги", pct: 18, step: "28% от диалогов" },
+      { name: "Полностью оплатили за 14 дней", pct: 7, step: "39% от заказов" }
     ]
   },
   hot: {
-    title: "Воронка горячих заявок (на 100 обращений)",
-    pill: "Итоговая CR: 43%",
-    takeaway:
-      "Из 100 горячих заявок 82 начинают диалог, 61 доходит до заказа и 43 полностью оплачивают за 14 дней. Выделение быстрого слота (SLA до 15 мин) под горячих лидов дает самый быстрый прирост выручки.",
+    note:
+      "Из 100 горячих заявок 82 начинают диалог, 61 оформляет заказ и 43 оплачивают полностью. Перевод горячих на живой ответ до 15 минут дает самый быстрый эффект.",
     stages: [
-      { name: "Входящие горячие заявки", pct: 100, stepNote: "База" },
-      { name: "Начали диалог", pct: 82, stepNote: "82% от базы" },
-      { name: "Оформили заказ или внесли деньги", pct: 61, stepNote: "74% от диалогов" },
-      { name: "Полностью оплатили за 14 дней", pct: 43, stepNote: "70% от заказов" }
+      { name: "Входящие горячие заявки", pct: 100, step: "база" },
+      { name: "Начали диалог", pct: 82, step: "82% от базы" },
+      { name: "Оформили заказ или внесли деньги", pct: 61, step: "74% от диалогов" },
+      { name: "Полностью оплатили за 14 дней", pct: 43, step: "70% от заказов" }
     ]
   }
 };
@@ -72,7 +68,7 @@ const state = {
   period: "august",
   funnel: "hot",
   shiftManagers: 7,
-  loadMode: "normal" // "normal" = 48h/day (baseline from brief), "launch" = ~84h/day (peak launch illustration)
+  loadMode: "normal"
 };
 
 function fmtNum(n) {
@@ -83,9 +79,9 @@ function fmtDec(n, digits = 1) {
   return n.toFixed(digits).replace(".", ",");
 }
 
-/* ---------- 1. Period Sync (Hero KPIs + Chart + Funnel + Calc) ---------- */
+/* ---------- 1. Period Sync ---------- */
 
-function renderPeriodBindings() {
+function renderPeriod() {
   const p = PERIODS[state.period];
   const ratio = p.warm / p.hot;
   const monthWarm = p.warm * p.days;
@@ -98,118 +94,108 @@ function renderPeriodBindings() {
 
   const warmPaidDay = (p.warm * 7) / 100;
   const hotPaidDay = (p.hot * 43) / 100;
-  const hotShare = (hotPaidDay / (warmPaidDay + hotPaidDay)) * 100;
+  const hotShare = Math.round((hotPaidDay / (warmPaidDay + hotPaidDay)) * 100);
 
-  const map = {
+  const bindings = {
     periodLabel: p.label,
     periodLabelShort: p.short,
     warmDay: fmtNum(p.warm),
     warmDelta: p.warmDelta,
-    warmMeta: `~${fmtNum(monthWarm)} за месяц · пик запуска до 690/день`,
+    warmMeta: `~${fmtNum(monthWarm)} за месяц · пик до 690`,
     hotDay: fmtNum(p.hot),
     hotDelta: p.hotDelta,
-    hotMeta: `1 горячая на ${fmtDec(ratio)} теплых · пик 86/день`,
-    warmDailyPaid: `~${fmtDec(warmPaidDay)} оплат / день`,
-    hotDailyPaid: `~${fmtDec(hotPaidDay)} оплат / день`,
-    hotPaymentShare: `${Math.round(hotShare)}%`
+    hotMeta: `1 на ${fmtDec(ratio)} теплых · пик 86`,
+    warmDailyPaid: `~${fmtDec(warmPaidDay)} / день`,
+    hotDailyPaid: `~${fmtDec(hotPaidDay)} / день`,
+    hotPaymentShare: `${hotShare}%`
   };
 
-  Object.entries(map).forEach(([key, val]) => {
+  Object.entries(bindings).forEach(([key, val]) => {
     document.querySelectorAll(`[data-bind="${key}"]`).forEach((el) => {
       el.textContent = val;
     });
   });
 }
 
-/* ---------- 2. Dynamics SVG Chart ---------- */
+/* ---------- 2. Sharp Swiss/Plausible SVG Combo Chart ---------- */
 
-function renderDynamicsChart() {
+function renderChart() {
   const host = document.getElementById("dynamics-chart");
   if (!host) return;
 
   const W = 560;
-  const H = 262;
-  const pad = { top: 30, right: 42, bottom: 44, left: 42 };
+  const H = 266;
+  const pad = { top: 30, right: 38, bottom: 38, left: 38 };
   const plotW = W - pad.left - pad.right;
   const plotH = H - pad.top - pad.bottom;
   const maxWarm = 200;
   const maxHot = 25;
-
-  const warmTicks = [0, 50, 100, 150, 200];
   const slotW = plotW / PERIOD_ORDER.length;
 
-  let gridSvg = `
-    <text x="${pad.left}" y="${pad.top - 13}" text-anchor="start" font-size="11" font-weight="600" fill="#585b62">Теплые / день</text>
-    <text x="${W - pad.right}" y="${pad.top - 13}" text-anchor="end" font-size="11" font-weight="600" fill="#9a693b">Горячие / день</text>
+  let grid = `
+    <text x="${pad.left}" y="${pad.top - 13}" text-anchor="start" font-size="11" font-weight="600" fill="#626266">Теплые / день</text>
+    <text x="${W - pad.right}" y="${pad.top - 13}" text-anchor="end" font-size="11" font-weight="600" fill="#9a6332">Горячие / день</text>
   `;
 
-  warmTicks.forEach((val, idx) => {
+  [0, 50, 100, 150, 200].forEach((val, idx) => {
     const y = pad.top + plotH - (val / maxWarm) * plotH;
-    const hotTick = idx * 6.25;
-    const hotLabel = idx % 2 === 0 ? String(Math.round(hotTick)) : "";
-    gridSvg += `
+    const hotVal = idx % 2 === 0 ? String(Math.round(idx * 6.25)) : "";
+    grid += `
       <line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}"
-        stroke="rgba(21,22,24,0.08)" stroke-width="1" ${val === 0 ? "" : 'stroke-dasharray="3 4"'} />
-      <text x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end"
-        font-size="11" fill="#84878f">${val}</text>
-      ${hotLabel ? `<text x="${W - pad.right + 8}" y="${(y + 4).toFixed(1)}" text-anchor="start" font-size="11" fill="#9a693b">${hotLabel}</text>` : ""}
+        stroke="${val === 0 ? "#111111" : "#ebebeb"}" stroke-width="1" />
+      <text x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#8b8b90">${val}</text>
+      ${hotVal ? `<text x="${W - pad.right + 8}" y="${(y + 4).toFixed(1)}" text-anchor="start" font-size="11" fill="#9a6332">${hotVal}</text>` : ""}
     `;
   });
 
-  // Smooth walnut line for hot applications on right axis (0..25)
-  const hotCoords = PERIOD_ORDER.map((key, idx) => {
+  const hotPts = PERIOD_ORDER.map((key, idx) => {
     const p = PERIODS[key];
     const cx = pad.left + slotW * idx + slotW / 2 + 28;
     const cy = pad.top + plotH - (p.hot / maxHot) * plotH;
     return { key, p, cx, cy };
   });
 
-  const hotLinePoints = hotCoords.map((pt) => `${pt.cx.toFixed(1)},${pt.cy.toFixed(1)}`).join(" ");
+  const polyline = hotPts.map((pt) => `${pt.cx.toFixed(1)},${pt.cy.toFixed(1)}`).join(" ");
 
-  let barsSvg = "";
+  let bars = "";
   PERIOD_ORDER.forEach((key, idx) => {
     const p = PERIODS[key];
-    const isActive = key === state.period;
+    const active = key === state.period;
     const center = pad.left + slotW * idx + slotW / 2;
+    const barW = 44;
+    const barX = center - 44;
+    const barH = (p.warm / maxWarm) * plotH;
+    const barY = pad.top + plotH - barH;
 
-    const warmW = 48;
-    const warmX = center - 46;
-    const warmH = (p.warm / maxWarm) * plotH;
-    const warmY = pad.top + plotH - warmH;
-
-    const bgRect = isActive
-      ? `<rect x="${(pad.left + slotW * idx + 10).toFixed(1)}" y="${pad.top - 6}"
-           width="${(slotW - 20).toFixed(1)}" height="${plotH + 42}" rx="14"
-           fill="rgba(154,105,59,0.075)" stroke="rgba(154,105,59,0.22)" stroke-width="1" />`
+    const colHighlight = active
+      ? `<rect x="${(pad.left + slotW * idx + 6).toFixed(1)}" y="${pad.top}"
+           width="${(slotW - 12).toFixed(1)}" height="${plotH}" fill="#fafafa" />`
       : "";
 
-    const warmFill = isActive ? "#151618" : "#cbc8c0";
-    const labelFill = isActive ? "#151618" : "#84878f";
-    const labelWeight = isActive ? "700" : "500";
-
-    barsSvg += `
-      <g class="chart-bar-group" data-chart-period="${key}" tabindex="0" role="button" aria-label="Выбрать период ${p.shortCap}: ${p.warm} теплых, ${p.hot} горячих">
-        ${bgRect}
-        <rect x="${warmX.toFixed(1)}" y="${warmY.toFixed(1)}" width="${warmW}" height="${warmH.toFixed(1)}" rx="9" fill="${warmFill}" />
-        <text x="${(warmX + warmW / 2).toFixed(1)}" y="${(warmY - 8).toFixed(1)}" text-anchor="middle"
-          font-size="13" font-weight="700" fill="${isActive ? "#151618" : "#585b62"}">${p.warm}</text>
-        <text x="${center.toFixed(1)}" y="${(pad.top + plotH + 24).toFixed(1)}" text-anchor="middle"
-          font-size="13" font-weight="${labelWeight}" fill="${labelFill}">${p.shortCap}</text>
+    bars += `
+      <g class="chart-col" data-chart-period="${key}" tabindex="0" role="button" aria-label="${p.shortCap}: ${p.warm} теплых, ${p.hot} горячих">
+        ${colHighlight}
+        <rect x="${barX.toFixed(1)}" y="${barY.toFixed(1)}" width="${barW}" height="${barH.toFixed(1)}"
+          fill="${active ? "#0f0f10" : "#d4d4d4"}" />
+        <text x="${(barX + barW / 2).toFixed(1)}" y="${(barY - 8).toFixed(1)}" text-anchor="middle"
+          font-size="12.5" font-weight="${active ? "700" : "500"}" fill="${active ? "#0f0f10" : "#626266"}">${p.warm}</text>
+        <text x="${center.toFixed(1)}" y="${(pad.top + plotH + 22).toFixed(1)}" text-anchor="middle"
+          font-size="12.5" font-weight="${active ? "700" : "500"}" fill="${active ? "#0f0f10" : "#8b8b90"}">${p.shortCap}</text>
+        ${active ? `<line x1="${(center - 22).toFixed(1)}" y1="${(pad.top + plotH + 28).toFixed(1)}" x2="${(center + 22).toFixed(1)}" y2="${(pad.top + plotH + 28).toFixed(1)}" stroke="#0f0f10" stroke-width="2" />` : ""}
       </g>
     `;
   });
 
-  const hotDotsSvg = hotCoords
+  const markers = hotPts
     .map(({ key, p, cx, cy }) => {
-      const isActive = key === state.period;
+      const active = key === state.period;
       return `
-        <g class="chart-bar-group" data-chart-period="${key}">
-          <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isActive ? 7.5 : 5.5}"
-            fill="${isActive ? "#9a693b" : "#ffffff"}" stroke="#9a693b" stroke-width="2.5" />
-          <rect x="${(cx - 14).toFixed(1)}" y="${(cy - 28).toFixed(1)}" width="28" height="18" rx="6"
-            fill="${isActive ? "#9a693b" : "#f5eee6"}" />
-          <text x="${cx.toFixed(1)}" y="${(cy - 15).toFixed(1)}" text-anchor="middle"
-            font-size="11.5" font-weight="700" fill="${isActive ? "#ffffff" : "#7a5029"}">${p.hot}</text>
+        <g class="chart-col" data-chart-period="${key}">
+          <rect x="${(cx - (active ? 5 : 4)).toFixed(1)}" y="${(cy - (active ? 5 : 4)).toFixed(1)}"
+            width="${active ? 10 : 8}" height="${active ? 10 : 8}"
+            fill="${active ? "#9a6332" : "#ffffff"}" stroke="#9a6332" stroke-width="2" />
+          <text x="${cx.toFixed(1)}" y="${(cy - 12).toFixed(1)}" text-anchor="middle"
+            font-size="12" font-weight="${active ? "700" : "600"}" fill="#9a6332">${p.hot}</text>
         </g>
       `;
     })
@@ -217,20 +203,20 @@ function renderDynamicsChart() {
 
   host.innerHTML = `
     <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
-      ${gridSvg}
-      ${barsSvg}
-      <polyline points="${hotLinePoints}" fill="none" stroke="#9a693b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-      ${hotDotsSvg}
+      ${grid}
+      ${bars}
+      <polyline points="${polyline}" fill="none" stroke="#9a6332" stroke-width="2" />
+      ${markers}
     </svg>
   `;
 
-  host.querySelectorAll("[data-chart-period]").forEach((group) => {
+  host.querySelectorAll("[data-chart-period]").forEach((node) => {
     const pick = () => {
-      state.period = group.dataset.chartPeriod;
+      state.period = node.dataset.chartPeriod;
       renderAll();
     };
-    group.addEventListener("click", pick);
-    group.addEventListener("keydown", (e) => {
+    node.addEventListener("click", pick);
+    node.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         pick();
@@ -239,15 +225,13 @@ function renderDynamicsChart() {
   });
 }
 
-/* ---------- 3. Interactive Conversion Funnel ---------- */
+/* ---------- 3. Plausible Row-Fill Funnel ---------- */
 
 function renderFunnel() {
   const p = PERIODS[state.period];
-  const container = document.getElementById("funnel-stages");
-  const titleEl = document.getElementById("funnel-card-title");
-  const subEl = document.getElementById("funnel-card-sub");
-  const pillEl = document.getElementById("funnel-cr-pill");
-  const takeawayEl = document.getElementById("funnel-takeaway");
+  const host = document.getElementById("funnel-rows");
+  const metaEl = document.getElementById("funnel-meta");
+  const noteEl = document.getElementById("funnel-note");
 
   document.querySelectorAll("[data-funnel]").forEach((btn) => {
     const active = btn.dataset.funnel === state.funnel;
@@ -256,33 +240,25 @@ function renderFunnel() {
   });
 
   if (state.funnel === "compare") {
-    titleEl.textContent = "Сравнение воронок: теплые контакты vs горячие заявки";
-    subEl.textContent = `На 100 обращений · в ${p.prep} поток ${p.warm} теплых и ${p.hot} горячих в день`;
-    pillEl.textContent = "Разница в оплате: ×6,1";
-    takeawayEl.textContent =
-      "На каждом этапе горячие заявки конвертируются значительно лучше: в заказ доходят 61% против 18%, в полную оплату - 43% против 7%. Разделение очереди и быстрый ответ горячим лидам напрямую поднимают выручку.";
+    metaEl.textContent = `Сравнение на 100 обращений · в ${p.prep} ${p.warm} теплых и ${p.hot} горячих/день`;
+    noteEl.textContent =
+      "Горячие заявки превосходят теплые на каждом шаге: 82% против 64% в диалоге, 61% против 18% в заказе и 43% против 7% в полной оплате (разница ×6,1).";
 
-    container.innerHTML = FUNNEL_DATA.hot.stages
+    host.innerHTML = FUNNEL_DATA.hot.stages
       .map((hotStage, idx) => {
         const warmStage = FUNNEL_DATA.warm.stages[idx];
         return `
-          <div class="funnel-stage">
-            <div class="funnel-stage__head">
-              <span class="funnel-stage__name">${hotStage.name}</span>
-            </div>
-            <div class="funnel-compare-bars">
-              <div class="funnel-compare-row">
+          <div class="compare-stage">
+            <div class="compare-stage__name">${hotStage.name}</div>
+            <div class="compare-pair">
+              <div class="compare-line">
                 <span>Горячие</span>
-                <div class="funnel-compare-track">
-                  <div class="funnel-compare-fill funnel-bar-fill--hot" style="width: ${hotStage.pct}%"></div>
-                </div>
-                <strong>${hotStage.pct}%</strong>
+                <div class="compare-track"><div class="compare-fill compare-fill--hot" style="width: ${hotStage.pct}%"></div></div>
+                <strong class="accent-text">${hotStage.pct}%</strong>
               </div>
-              <div class="funnel-compare-row">
+              <div class="compare-line">
                 <span>Теплые</span>
-                <div class="funnel-compare-track">
-                  <div class="funnel-compare-fill funnel-bar-fill--warm" style="width: ${warmStage.pct}%"></div>
-                </div>
+                <div class="compare-track"><div class="compare-fill compare-fill--warm" style="width: ${warmStage.pct}%"></div></div>
                 <strong>${warmStage.pct}%</strong>
               </div>
             </div>
@@ -294,55 +270,46 @@ function renderFunnel() {
   }
 
   const data = FUNNEL_DATA[state.funnel];
-  const dailyBase = state.funnel === "hot" ? p.hot : p.warm;
-  const unitWord = state.funnel === "hot" ? "горячих" : "теплых";
-  const barClass = state.funnel === "hot" ? "funnel-bar-fill--hot" : "funnel-bar-fill--warm";
+  const isHot = state.funnel === "hot";
+  const dailyBase = isHot ? p.hot : p.warm;
+  const fillClass = isHot ? "bar-table__fill--accent" : "bar-table__fill--ink";
+  const valClass = isHot ? "accent-text" : "";
 
-  titleEl.textContent = data.title;
-  subEl.textContent = `Дневной объем для выбранного периода (${p.shortCap}): ${dailyBase} ${unitWord}/день`;
-  pillEl.textContent = data.pill;
-  takeawayEl.textContent = data.takeaway;
+  metaEl.textContent = `На 100 обращений · в ${p.prep} ${dailyBase} ${isHot ? "горячих" : "теплых"}/день`;
+  noteEl.textContent = data.note;
 
-  container.innerHTML = data.stages
+  host.innerHTML = data.stages
     .map((stage) => {
-      const dailyEst = (dailyBase * stage.pct) / 100;
-      const dailyLabel = stage.pct === 100 ? `${dailyBase} / день` : `~${fmtDec(dailyEst)} / день`;
+      const est = stage.pct === 100 ? `${dailyBase}/день` : `~${fmtDec((dailyBase * stage.pct) / 100)}/день`;
       return `
-        <div class="funnel-stage">
-          <div class="funnel-stage__head">
-            <span class="funnel-stage__name">${stage.name}</span>
-            <span class="funnel-stage__nums">
-              <span class="funnel-stage__day">${dailyLabel} · ${stage.stepNote}</span>
-              <span class="funnel-stage__pct">${stage.pct}%</span>
-            </span>
-          </div>
-          <div class="funnel-bar-track">
-            <div class="funnel-bar-fill ${barClass}" style="width: ${stage.pct}%">
-              ${stage.pct >= 16 ? `${stage.pct} из 100` : `${stage.pct}`}
-            </div>
-          </div>
+        <div class="bar-table__row">
+          <div class="bar-table__fill ${fillClass}" style="width: ${stage.pct}%"></div>
+          <span class="bar-table__label">${stage.name}</span>
+          <span class="bar-table__right">
+            <span class="bar-table__meta">${est} · ${stage.step}</span>
+            <strong class="bar-table__val ${valClass}">${stage.pct}%</strong>
+          </span>
         </div>
       `;
     })
     .join("");
 }
 
-/* ---------- 4. Interactive Shift & Headcount Calculator ---------- */
+/* ---------- 4. Shift Load & Headcount Calculator ---------- */
 
 function renderCalculator() {
   const n = state.shiftManagers;
   const p = PERIODS[state.period];
-  const demandHours = state.loadMode === "launch" ? 84 : 48;
-  const hoursPerShiftNorm = 7;
+  const demand = state.loadMode === "launch" ? 84 : 48;
+  const norm = 7;
 
-  const capacity = n * hoursPerShiftNorm;
-  const delta = capacity - demandHours;
-  const hoursPerManager = demandHours / n;
-  const utilPct = Math.round((hoursPerManager / hoursPerShiftNorm) * 100);
+  const cap = n * norm;
+  const delta = cap - demand;
+  const hrsPer = demand / n;
+  const utilPct = Math.round((hrsPer / norm) * 100);
 
-  // Required total headcount for maintaining N managers per shift 7 days/week (+20% reserve)
-  const headcount52 = Math.ceil((n * 7) / 5);
-  const headcountReserve = Math.ceil(((n * 7) / 5) * 1.2);
+  const hc52 = Math.ceil((n * 7) / 5);
+  const hcRes = Math.ceil(((n * 7) / 5) * 1.2);
 
   document.getElementById("shift-value").textContent = String(n);
   document.getElementById("shift-slider").value = String(n);
@@ -359,111 +326,97 @@ function renderCalculator() {
 
   document.getElementById("load-mode-note").textContent =
     state.loadMode === "launch"
-      ? "*Иллюстративный режим дня живого запуска (~84 ч нагрузки при потоке 420 контактов): показывает, зачем на 2-дневные пики нужен гибридный буфер."
-      : "Базовый расчет по условию: 48 полезных часов в день, норма 7 полезных часов на менеджера.";
+      ? "*Иллюстративный режим дня живого запуска (~84 ч нагрузки при 420 контактах): показывает, зачем на 2-дневные пики нужен гибридный буфер."
+      : "Базовый расчет по условию: 48 полезных часов в день при норме 7 ч на менеджера.";
 
-  // Determine status: Дефицит / Баланс / Резерв
   let status = "balance";
-  let statusTitle = "Баланс";
-  let statusDesc = "";
-  let fillColor = "var(--pine)";
+  let title = "Баланс";
+  let desc = "";
+  let barColor = "var(--ok)";
 
   if (delta < 0) {
     status = "deficit";
-    statusTitle = "Дефицит";
-    fillColor = "var(--alert)";
-    statusDesc = `Не хватает ${Math.abs(delta)} ч/день: каждому менеджеру приходится брать ${fmtDec(hoursPerManager)} ч при норме 7,0 ч. Очередь копится и переходит на следующий день.`;
+    title = "Дефицит";
+    barColor = "var(--alert)";
+    desc = `Не хватает ${Math.abs(delta)} ч/день: нагрузка ${fmtDec(hrsPer)} ч на человека превышает норму 7 ч, лиды переходят на следующий день.`;
   } else if (delta <= 10) {
     status = "balance";
-    statusTitle = "Баланс";
-    fillColor = "var(--pine)";
-    statusDesc = `Потребность ${demandHours} ч/день закрыта полностью с аккуратным запасом +${delta} ч. Нагрузка ${fmtDec(hoursPerManager)} ч/чел. укладывается в норму без переработок.`;
+    title = "Баланс";
+    barColor = "var(--ok)";
+    desc = `Потребность ${demand} ч закрыта с запасом +${delta} ч. Нагрузка ${fmtDec(hrsPer)} ч на человека укладывается в 7-часовую норму.`;
   } else {
     status = "reserve";
-    statusTitle = "Резерв";
-    fillColor = "var(--amber)";
-    statusDesc =
+    title = "Резерв";
+    barColor = "var(--accent)";
+    desc =
       n >= 11 && state.loadMode === "normal"
-        ? `Высокий запас +${delta} ч/день (загрузка всего ${utilPct}%). В спокойные дни возникает риск простоя ФОТ - такой состав выгоден только в дни запусков.`
-        : `Комфортный запас +${delta} ч/день (загрузка ${utilPct}%): команда спокойно держит вечерний пик 18:30-22:30, болезни и локальные всплески заявок.`;
+        ? `Запас +${delta} ч/день (загрузка ${utilPct}%). В обычные дни возникает простой ФОТ: такой состав нужен только на пик запуска.`
+        : `Запас +${delta} ч/день (загрузка ${utilPct}%): команда спокойно держит вечерний пик 18:30-22:30, отпуска и локальные всплески.`;
   }
 
-  const banner = document.getElementById("calc-status-banner");
-  banner.dataset.status = status;
-  document.getElementById("calc-status-title").textContent = statusTitle;
-  document.getElementById("calc-status-desc").textContent = statusDesc;
+  const strip = document.getElementById("calc-status-strip");
+  strip.dataset.status = status;
+  document.getElementById("calc-status-title").textContent = title;
+  document.getElementById("calc-status-desc").textContent = desc;
+  document.getElementById("calc-util-short").textContent = `${utilPct}% от нормы`;
 
-  // Gauge fill: 100% load sits at 70% of track width (max 143% = full bar)
-  const gaugeWidth = Math.min(100, Math.max(12, Math.round((utilPct / 143) * 100)));
-  const fillEl = document.getElementById("calc-gauge-fill");
-  fillEl.style.width = `${gaugeWidth}%`;
-  fillEl.style.background = fillColor;
+  const fillEl = document.getElementById("calc-util-fill");
+  fillEl.style.width = `${Math.min(100, Math.max(8, Math.round((utilPct / 143) * 100)))}%`;
+  fillEl.style.background = barColor;
 
-  document.getElementById("calc-util-pct").textContent = `${utilPct}% от нормы (${fmtDec(hoursPerManager)} ч из 7,0 ч)`;
-  document.getElementById("calc-hours-per").textContent = `${fmtDec(hoursPerManager)} ч/день`;
-
-  const deltaSign = delta >= 0 ? `+${delta}` : `${delta}`;
-  document.getElementById("calc-capacity").textContent = `${capacity} ч (${deltaSign} ч)`;
+  document.getElementById("calc-hours-per").textContent = `${fmtDec(hrsPer)} ч / день`;
+  document.getElementById("calc-capacity").textContent = `${cap} ч (${delta >= 0 ? "+" : ""}${delta} ч)`;
 
   const warmDay = state.loadMode === "launch" ? 420 : p.warm;
   const hotDay = state.loadMode === "launch" ? 86 : p.hot;
   document.getElementById("calc-leads-per").textContent = `${Math.round(warmDay / n)} тепл. + ${fmtDec(hotDay / n)} гор.`;
-  document.getElementById("calc-headcount").textContent = `${headcount52} · ${headcountReserve} чел.`;
+  document.getElementById("calc-headcount").textContent = `${hc52} · ${hcRes} чел.`;
 }
 
-/* ---------- 5. Recommendation Modal ---------- */
+/* ---------- 5. Modal ---------- */
 
 function setupModal() {
   const backdrop = document.getElementById("recommendation-modal");
   const closeBtn = document.getElementById("modal-close");
   const okBtn = document.getElementById("modal-ok");
-  const toCalcLink = document.getElementById("modal-to-calc");
-  let lastTrigger = null;
+  const toCalc = document.getElementById("modal-to-calc");
+  let trigger = null;
 
-  const openModal = (trigger) => {
-    lastTrigger = trigger || document.activeElement;
+  const open = (el) => {
+    trigger = el || document.activeElement;
     backdrop.hidden = false;
     document.body.classList.add("modal-open");
     closeBtn.focus();
   };
 
-  const closeModal = () => {
+  const close = () => {
     backdrop.hidden = true;
     document.body.classList.remove("modal-open");
-    if (lastTrigger && typeof lastTrigger.focus === "function") {
-      lastTrigger.focus();
-    }
+    if (trigger && typeof trigger.focus === "function") trigger.focus();
   };
 
   document.querySelectorAll("[data-open-recommendation]").forEach((btn) => {
-    btn.addEventListener("click", () => openModal(btn));
+    btn.addEventListener("click", () => open(btn));
   });
-
-  closeBtn.addEventListener("click", closeModal);
-  okBtn.addEventListener("click", closeModal);
-  toCalcLink.addEventListener("click", closeModal);
-
+  closeBtn.addEventListener("click", close);
+  okBtn.addEventListener("click", close);
+  toCalc.addEventListener("click", close);
   backdrop.addEventListener("click", (e) => {
-    if (e.target === backdrop) closeModal();
+    if (e.target === backdrop) close();
   });
-
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !backdrop.hidden) {
-      closeModal();
-    }
+    if (e.key === "Escape" && !backdrop.hidden) close();
   });
 }
 
-/* ---------- Boot ---------- */
-
 function renderAll() {
-  renderPeriodBindings();
-  renderDynamicsChart();
+  renderPeriod();
+  renderChart();
   renderFunnel();
   renderCalculator();
 }
 
-function init() {
+document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("[data-period]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.period = btn.dataset.period;
@@ -478,8 +431,7 @@ function init() {
     });
   });
 
-  const slider = document.getElementById("shift-slider");
-  slider.addEventListener("input", (e) => {
+  document.getElementById("shift-slider").addEventListener("input", (e) => {
     state.shiftManagers = Number(e.target.value);
     renderCalculator();
   });
@@ -500,6 +452,4 @@ function init() {
 
   setupModal();
   renderAll();
-}
-
-document.addEventListener("DOMContentLoaded", init);
+});
