@@ -29,7 +29,7 @@
           Переходить на свой отдел стоит, <span class="muted nowrap">но поэтапно.</span>
         </h1>
         <p class="hero-lead">
-          Поток заявок вырос вдвое, а текущий аутсорс отвечает через 8 ч 40 мин и теряет вечерний пик. Собственный штат из 12 человек с вечерними сменами закрывает этот объем без потери горячих лидов.
+          Входящий поток вырос почти вдвое за три месяца, а текущий аутсорс отвечает в среднем через 8 ч 40 мин и теряет вечерний пик. Собственный штат из 12 человек с вечерними сменами закрывает этот объем без потери горячих заявок.
         </p>
 
         <div class="hero-actions">
@@ -45,17 +45,17 @@
           <div class="big-stat">
             <strong class="big-stat__num">×2</strong>
             <span class="big-stat__label">рост потока за лето</span>
-            <span class="big-stat__sub">92 -> 176 теплых в день</span>
+            <span class="big-stat__sub">с 92 до 176 теплых контактов в день</span>
           </div>
           <div class="big-stat">
-            <strong class="big-stat__num is-alert">8 ч 40 м</strong>
+            <strong class="big-stat__num is-alert">8 ч 40 мин</strong>
             <span class="big-stat__label">медиана первого ответа</span>
-            <span class="big-stat__sub">только 6% за 15 минут</span>
+            <span class="big-stat__sub">только 6% получают ответ за 15 минут</span>
           </div>
           <div class="big-stat">
             <strong class="big-stat__num">12 чел.</strong>
-            <span class="big-stat__label">целевой свой штат</span>
-            <span class="big-stat__sub">7 в смене · база 10 + резерв</span>
+            <span class="big-stat__label">целевой собственный штат</span>
+            <span class="big-stat__sub">7 в смене, 10 по графику 5/2 и резерв</span>
           </div>
         </div>
       </div>
@@ -66,8 +66,8 @@
       <div class="wrap">
         <div class="section-head">
           <div>
-            <h2 id="demand-title" class="section-title">Поток вырос вдвое, а 64% приходит вечером</h2>
-            <p class="section-sub">Выберите месяц, чтобы сравнить дневную нагрузку</p>
+            <h2 id="demand-title" class="section-title">Поток вырос вдвое, а 64% обращений приходят вечером</h2>
+            <p class="section-sub">Выберите месяц, чтобы сравнить среднюю дневную нагрузку</p>
           </div>
 
           <div class="switcher" role="group" aria-label="Выбор периода">
@@ -81,24 +81,24 @@
           <div class="panel">
             <div class="period-summary">
               <div>
-                <span class="mini-label">Теплых в день</span>
+                <span class="mini-label">Теплых контактов в день</span>
                 <strong class="mid-num" data-bind="warmDay">176</strong>
               </div>
               <div>
-                <span class="mini-label">Горячих в день</span>
+                <span class="mini-label">Горячих заявок в день</span>
                 <strong class="mid-num is-accent" data-bind="hotDay">18</strong>
               </div>
               <div>
-                <span class="mini-label">Соотношение</span>
-                <strong class="mid-num" data-bind="ratio">1 : 9,8</strong>
+                <span class="mini-label">Теплых на 1 горячую</span>
+                <strong class="mid-num" data-bind="ratio">9,8</strong>
               </div>
             </div>
 
-            <div class="month-bars" id="month-bars" role="group" aria-label="Динамика по месяцам"></div>
+            <div class="month-bars" id="month-bars" role="group" aria-label="Динамика новых теплых контактов по месяцам"></div>
 
             <div class="peak-line">
-              <span>Живые запуски (2 дня):</span>
-              <strong>420 контактов в среднем · пик 690 контактов и 86 горячих</strong>
+              <span>В дни живого запуска (обычно 2 дня):</span>
+              <strong>в среднем 420 новых контактов, максимум 690 контактов и до 86 горячих заявок в день</strong>
             </div>
           </div>
 
@@ -107,23 +107,23 @@
               <span class="mini-label">Вечернее окно вебинаров</span>
               <div class="evening-num">64%</div>
               <p class="panel-text">
-                всех контактов приходят за 4 часа с <strong>18:30 до 22:30</strong>. Дневная смена 09:00-18:00 физически не успевает их забрать.
+                всех новых контактов приходят вечером с <strong>18:30 до 22:30</strong>. Обычная дневная смена с 09:00 до 18:00 физически не успевает их забрать.
               </p>
 
-              <div class="time-bar" aria-label="Распределение по времени суток">
-                <div class="time-bar__rest" style="width: 36%">36%</div>
-                <div class="time-bar__peak" style="width: 64%">64% · 18:30-22:30</div>
+              <div class="time-bar" aria-label="Распределение обращений по времени суток">
+                <div class="time-bar__rest" style="width: 36%">36% днем</div>
+                <div class="time-bar__peak" style="width: 64%">64% с 18:30 до 22:30</div>
               </div>
             </div>
 
             <div class="rhythm-pair">
               <div>
-                <strong>7 дней</strong>
-                <span>отдел работает каждую неделю</span>
+                <strong>7 дней в неделю</strong>
+                <span>отдел обрабатывает заявки без выходных</span>
               </div>
               <div>
                 <strong>2 дня</strong>
-                <span>длится пик запуска</span>
+                <span>обычно длится пиковая нагрузка запуска</span>
               </div>
             </div>
           </div>
@@ -136,15 +136,15 @@
       <div class="wrap">
         <div class="section-head">
           <div>
-            <h2 id="funnel-title" class="section-title">Аутсорс теряет горячих лидов на скорости</h2>
-            <p class="section-sub">Горячая заявка оплачивает в 6,1 раза чаще теплого контакта, но 94% ждут дольше 15 минут</p>
+            <h2 id="funnel-title" class="section-title">Аутсорс теряет горячих клиентов на скорости ответа</h2>
+            <p class="section-sub">Горячие заявки оплачивают в 6,1 раза чаще теплых контактов, но 94% обращений ждут ответа дольше 15 минут</p>
           </div>
         </div>
 
         <div class="two-col">
           <!-- Outsource Diagnosis -->
           <div class="clean-col">
-            <h3 class="col-title">Текущий аутсорс</h3>
+            <h3 class="col-title">Текущий аутсорсинговый отдел</h3>
 
             <div class="sla-list">
               <div class="sla-row">
@@ -152,11 +152,11 @@
                 <strong class="is-alert">8 ч 40 мин</strong>
               </div>
               <div class="sla-row">
-                <span>Ответ за 15 минут</span>
+                <span>Получают ответ за 15 минут</span>
                 <strong class="is-alert">6%</strong>
               </div>
               <div class="sla-row">
-                <span>Ответ за 3 рабочих часа</span>
+                <span>Получают ответ за 3 рабочих часа</span>
                 <strong>34%</strong>
               </div>
               <div class="sla-row">
@@ -166,26 +166,26 @@
             </div>
 
             <div class="team-facts" aria-label="Показатели команды подрядчика">
-              <div><strong>12</strong><span>в штате</span></div>
-              <div><strong>9,2</strong><span>в смене</span></div>
-              <div><strong>6,2 ч</strong><span>активность / день</span></div>
-              <div><strong>96</strong><span>звонков / чел.</span></div>
-              <div><strong>118</strong><span>сообщений / чел.</span></div>
-              <div><strong>128 мин</strong><span>телефон / день</span></div>
+              <div><strong>12</strong><span>менеджеров в штате</span></div>
+              <div><strong>9,2</strong><span>в среднем на смене</span></div>
+              <div><strong>6,2 ч</strong><span>активности в день</span></div>
+              <div><strong>96</strong><span>попыток звонка в день</span></div>
+              <div><strong>118</strong><span>сообщений на менеджера</span></div>
+              <div><strong>128 мин</strong><span>телефон с гудками в день</span></div>
             </div>
 
             <p class="col-note">
-              Людей в смене уже больше нормы (9,2 против 7), но график не подстроен под вечер и две трети входящих закрывает автоматика.
+              В смене у подрядчика уже больше людей, чем требуется по расчету (9,2 против 7), но смены не перекрывают вечерний пик, а две трети входящих сначала закрывает автоматика.
             </p>
           </div>
 
           <!-- Interactive Funnel -->
           <div class="clean-col">
             <div class="funnel-head">
-              <h3 class="col-title">Воронка (из 100 обращений)</h3>
+              <h3 class="col-title">Воронка конверсии (из 100 обращений)</h3>
               <div class="switcher switcher--sm" role="group" aria-label="Переключатель воронки">
-                <button type="button" class="switcher__btn is-active" data-funnel="hot" aria-pressed="true">Горячие</button>
-                <button type="button" class="switcher__btn" data-funnel="warm" aria-pressed="false">Теплые</button>
+                <button type="button" class="switcher__btn is-active" data-funnel="hot" aria-pressed="true">Горячие заявки</button>
+                <button type="button" class="switcher__btn" data-funnel="warm" aria-pressed="false">Теплые контакты</button>
               </div>
             </div>
 
@@ -193,7 +193,7 @@
 
             <div class="funnel-compare-note">
               <strong id="funnel-highlight">43 из 100</strong>
-              <span id="funnel-desc">горячих заявок полностью оплачивают за 14 дней (против 7 из 100 у теплых).</span>
+              <span id="funnel-desc">горячих заявок доходят до полной оплаты за 14 дней (у теплых контактов этот показатель составляет 7 из 100, в 6,1 раза ниже).</span>
             </div>
           </div>
         </div>
@@ -206,25 +206,25 @@
         <div class="section-head">
           <div>
             <h2 id="staff-title" class="section-title">Сколько человек нужно в собственный отдел</h2>
-            <p class="section-sub">Поток требует 48 полезных часов в день. Менеджер дает 7 часов за смену, отдел работает 7/7.</p>
+            <p class="section-sub">Текущий поток требует около 48 часов полезной работы в день. Один менеджер дает около 7 полезных часов за смену, отдел работает 7 дней в неделю.</p>
           </div>
         </div>
 
         <div class="staff-trio">
           <div class="staff-item">
-            <span class="mini-label">Потребность в смене</span>
-            <strong>7 чел.</strong>
-            <span>8 человек при графике 6/1</span>
+            <span class="mini-label">Потребность в смене ежедневно</span>
+            <strong>7 человек</strong>
+            <span>при графике 6 смен в неделю нужен штат из 8 человек</span>
           </div>
           <div class="staff-item">
-            <span class="mini-label">Базовый штат (5/2)</span>
-            <strong>10 чел.</strong>
-            <span>9,6 по расчету</span>
+            <span class="mini-label">Базовый штат при графике 5/2</span>
+            <strong>10 человек</strong>
+            <span>по расчету 9,6 сотрудника (336 ч в неделю на 35 ч)</span>
           </div>
           <div class="staff-item">
-            <span class="mini-label">Штат с резервом</span>
-            <strong class="is-accent">12 чел.</strong>
-            <span>отпуска, болезни и пики (+20%)</span>
+            <span class="mini-label">Штат с резервом (+20%)</span>
+            <strong class="is-accent">12 человек</strong>
+            <span>с запасом на отпуска, болезни и вечерние пики</span>
           </div>
         </div>
 
@@ -232,7 +232,7 @@
           <div class="calc-grid">
             <div class="calc-left">
               <div class="calc-top">
-                <label for="shift-slider" class="col-title">Менеджеров в смене</label>
+                <label for="shift-slider" class="col-title">Сценарий: менеджеров в смене</label>
                 <strong class="calc-num" id="shift-value">7</strong>
               </div>
 
@@ -246,7 +246,7 @@
                 aria-label="Количество менеджеров в смене"
               >
 
-              <div class="calc-presets" role="group" aria-label="Сценарии">
+              <div class="calc-presets" role="group" aria-label="Сценарии смены">
                 <button type="button" class="preset" data-shift="5">5 · Дефицит</button>
                 <button type="button" class="preset is-active" data-shift="7">7 · Баланс</button>
                 <button type="button" class="preset" data-shift="10">10 · Резерв</button>
@@ -259,24 +259,24 @@
                 <strong id="calc-status-title">Баланс</strong>
               </div>
               <p class="calc-explain" id="calc-status-desc">
-                Смена закрывает 48 часов с небольшим запасом. Команда работает в норме без выгорания.
+                Смена полностью закрывает 48 часов потока с запасом +1 ч в день. Каждый менеджер работает в пределах 7-часовой нормы без перегруза.
               </p>
 
               <div class="calc-stats">
                 <div>
-                  <span class="mini-label">Нагрузка на 1 чел.</span>
-                  <strong id="calc-hours">6,9 ч</strong>
-                  <span class="calc-stats__sub">при норме 7 ч</span>
+                  <span class="mini-label">Нагрузка на менеджера</span>
+                  <strong id="calc-hours">6,9 ч / день</strong>
+                  <span class="calc-stats__sub">при норме 7 полезных ч</span>
                 </div>
                 <div>
-                  <span class="mini-label">Запас / дефицит</span>
+                  <span class="mini-label" id="calc-delta-label">Запас времени смены</span>
                   <strong id="calc-delta">+1 ч</strong>
-                  <span class="calc-stats__sub" id="calc-cap">49 ч из 48 ч</span>
+                  <span class="calc-stats__sub" id="calc-cap">49 ч команды против 48 ч</span>
                 </div>
                 <div>
-                  <span class="mini-label">Штат (5/2 · резерв)</span>
-                  <strong id="calc-hc">10 · 12</strong>
-                  <span class="calc-stats__sub">человек всего</span>
+                  <span class="mini-label">Штат по графику 5/2</span>
+                  <strong id="calc-hc">10 чел.</strong>
+                  <span class="calc-stats__sub" id="calc-hc-res">с резервом +20%: 12 чел.</span>
                 </div>
               </div>
             </div>
@@ -294,22 +294,22 @@
           <li>
             <span class="step-num">01</span>
             <div>
-              <strong>Собрать ядро 7-8 человек в вечернюю смену</strong>
-              <p>График 14:00-23:00 закрывает 64% потока. Все горячие заявки переводим в свой отдел с ответом до 15 минут.</p>
+              <strong>Собрать ядро из 7-8 менеджеров под вечернюю смену</strong>
+              <p>Смены с 14:00 до 23:00 перекрывают 64% вечернего потока. Все горячие заявки сразу забираем в собственный отдел с целевым временем первого ответа до 15 минут.</p>
             </div>
           </li>
           <li>
             <span class="step-num">02</span>
             <div>
-              <strong>Оставить аутсорс на 1-2 месяца под пики запусков</strong>
-              <p>Подрядчик временно страхует 2-дневные волны (420-690 контактов), чтобы не переплачивать за простой в обычные дни.</p>
+              <strong>Оставить аутсорс на 1-2 месяца для пиков запусков</strong>
+              <p>Внешняя команда временно страхует 2-дневные пики живых запусков (420-690 контактов в день), чтобы не переплачивать за простой раздутого штата в обычные дни.</p>
             </div>
           </li>
           <li>
             <span class="step-num">03</span>
             <div>
-              <strong>Выйти на целевой штат 12 человек (5/2)</strong>
-              <p>Заменяем 65% автоответов живым диалогом, полностью отказываемся от постоянного аутсорса и контролируем воронку внутри.</p>
+              <strong>Выйти на целевой штат из 12 человек по графику 5/2</strong>
+              <p>Постепенно заменяем 65% автоответов живыми диалогами, полностью отказываемся от постоянного аутсорса и управляем конверсией внутри своей CRM.</p>
             </div>
           </li>
         </ol>
@@ -318,7 +318,7 @@
           <button type="button" class="btn btn--primary" data-open-recommendation>
             Показать рекомендацию
           </button>
-          <span class="cta-note">Краткая сводка решения для коммерческого директора</span>
+          <span class="cta-note">Краткая сводка управленческого решения для коммерческого директора</span>
         </div>
       </div>
     </section>
@@ -326,7 +326,7 @@
 
   <footer class="footer">
     <div class="wrap footer__inner">
-      <span>NovaSkill · Отдел продаж · Июнь-Август 2026</span>
+      <span>NovaSkill · Аналитический отчет по отделу продаж (июнь-август 2026)</span>
       <button type="button" class="text-btn" data-open-recommendation>Показать рекомендацию</button>
     </div>
   </footer>
@@ -335,18 +335,18 @@
   <div class="modal-backdrop" id="recommendation-modal" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
       <div class="modal__top">
-        <h2 id="modal-title">Рекомендация: поэтапный переход на свой отдел</h2>
+        <h2 id="modal-title">Рекомендация: поэтапный переход на собственный отдел</h2>
         <button type="button" class="modal__close" id="modal-close" aria-label="Закрыть">✕</button>
       </div>
 
       <p class="modal__lead">
-        Свой отдел продаж из <strong>12 человек</strong> совпадает по размеру с текущим аутсорсом, но убирает главную потерю выручки: ожидание ответа 8 ч 40 мин и 65% автоответов в вечерний пик.
+        Собственный отдел продаж из <strong>12 человек</strong> совпадает по размеру с текущим штатом подрядчика, но устраняет главную потерю выручки: ожидание первого ответа 8 ч 40 мин и 65% автоответов в вечерний пик.
       </p>
 
       <ul class="modal__points">
-        <li><strong>Штат:</strong> 7 человек в смене (8 при 6/1), 10 базово при 5/2 и 12 с резервом на отпуска, болезни и пики.</li>
-        <li><strong>Главный приоритет:</strong> смены 14:00-23:00 (64% потока) и живой ответ на горячие заявки до 15 минут (они дают 43% оплат против 7% у теплых).</li>
-        <li><strong>Защита на переходах:</strong> первые 1-2 месяца держать аутсорс буфером на 2-дневные запуски до 690 контактов.</li>
+        <li><strong>Расчет штата:</strong> 7 человек в смене ежедневно (8 при графике 6/1), 10 человек базово при графике 5/2 и 12 человек с резервом +20% на отпуска, болезни и пики.</li>
+        <li><strong>Главный приоритет:</strong> выстроить вечерние смены с 14:00 до 23:00 под 64% потока и перевести горячие заявки на живой ответ до 15 минут (они дают 43% полных оплат против 7% у теплых контактов).</li>
+        <li><strong>Защита на время перехода:</strong> первые 1-2 месяца держать аутсорс буфером на 2-дневные запуски до 690 контактов, пока команда набирает полную мощность.</li>
       </ul>
 
       <div class="modal__foot">

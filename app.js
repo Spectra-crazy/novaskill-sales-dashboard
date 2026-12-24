@@ -1,9 +1,9 @@
 /* NovaSkill — Clean Interactive Logic */
 
 const PERIODS = {
-  june: { key: "june", name: "Июнь", warm: 92, hot: 9, ratio: "1 : 10,2" },
-  july: { key: "july", name: "Июль", warm: 127, hot: 14, ratio: "1 : 9,1" },
-  august: { key: "august", name: "Август", warm: 176, hot: 18, ratio: "1 : 9,8" }
+  june: { key: "june", name: "Июнь", warm: 92, hot: 9, ratio: "10,2" },
+  july: { key: "july", name: "Июль", warm: 127, hot: 14, ratio: "9,1" },
+  august: { key: "august", name: "Август", warm: 176, hot: 18, ratio: "9,8" }
 };
 
 const ORDER = ["june", "july", "august"];
@@ -11,18 +11,18 @@ const ORDER = ["june", "july", "august"];
 const FUNNELS = {
   hot: {
     highlight: "43 из 100",
-    desc: "горячих заявок полностью оплачивают за 14 дней (против 7 из 100 у теплых).",
+    desc: "горячих заявок доходят до полной оплаты за 14 дней (у теплых контактов этот показатель составляет 7 из 100, в 6,1 раза ниже).",
     steps: [
-      { label: "Начали диалог", pct: 82 },
+      { label: "Начали диалог с менеджером", pct: 82 },
       { label: "Оформили заказ или внесли деньги", pct: 61 },
       { label: "Полностью оплатили за 14 дней", pct: 43 }
     ]
   },
   warm: {
     highlight: "7 из 100",
-    desc: "теплых контактов полностью оплачивают за 14 дней (в 6,1 раза реже горячих заявок).",
+    desc: "теплых контактов доходят до полной оплаты за 14 дней (у горячих заявок этот показатель составляет 43 из 100, в 6,1 раза выше).",
     steps: [
-      { label: "Начали диалог", pct: 64 },
+      { label: "Начали диалог с менеджером", pct: 64 },
       { label: "Оформили заказ или внесли деньги", pct: 18 },
       { label: "Полностью оплатили за 14 дней", pct: 7 }
     ]
@@ -37,6 +37,14 @@ const state = {
 
 function fmtDec(n) {
   return n.toFixed(1).replace(".", ",");
+}
+
+function pluralHot(n) {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return `${n} горячая заявка`;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} горячие заявки`;
+  return `${n} горячих заявок`;
 }
 
 function renderPeriod() {
@@ -64,7 +72,7 @@ function renderPeriod() {
         <span class="mbar__val">${item.warm}</span>
         <span class="mbar__col" style="height: ${h}px"></span>
         <span class="mbar__name">${item.name}</span>
-        <span class="mbar__hot">${item.hot} горячих</span>
+        <span class="mbar__hot">${pluralHot(item.hot)}</span>
       </button>
     `;
   }).join("");
@@ -128,25 +136,30 @@ function renderCalc() {
 
   let status = "balance";
   let title = "Баланс";
-  let desc = "Смена закрывает 48 часов с небольшим запасом. Команда работает в норме без выгорания.";
+  let desc = `Смена полностью закрывает 48 часов потока с запасом +${delta} ч в день. Каждый менеджер работает в пределах 7-часовой нормы без перегруза.`;
+  let deltaLabel = "Запас времени смены";
 
   if (delta < 0) {
     status = "deficit";
     title = "Дефицит";
-    desc = `Не хватает ${Math.abs(delta)} ч в день. Лиды копятся и переносятся на следующий день.`;
+    deltaLabel = "Нехватка времени";
+    desc = `Смене не хватает ${Math.abs(delta)} ч полезной работы в день. Нагрузка выше 7 часов на менеджера, поэтому часть обращений переносится на следующий день.`;
   } else if (delta > 10) {
     status = "reserve";
     title = "Резерв";
-    desc = `Запас +${delta} ч в день перекрывает вечерний пик, отпуска и всплески, но в спокойные дни часть смены простаивает.`;
+    deltaLabel = "Запас времени смены";
+    desc = `Запас мощности +${delta} ч в день позволяет спокойно проходить вечерний пик, болезни и всплески заявок, но в обычные дни часть смены будет недозагружена.`;
   }
 
   document.getElementById("calc-status").dataset.status = status;
   document.getElementById("calc-status-title").textContent = title;
   document.getElementById("calc-status-desc").textContent = desc;
-  document.getElementById("calc-hours").textContent = `${fmtDec(hrs)} ч`;
+  document.getElementById("calc-hours").textContent = `${fmtDec(hrs)} ч / день`;
+  document.getElementById("calc-delta-label").textContent = deltaLabel;
   document.getElementById("calc-delta").textContent = `${delta >= 0 ? "+" : ""}${delta} ч`;
-  document.getElementById("calc-cap").textContent = `${cap} ч из ${demand} ч`;
-  document.getElementById("calc-hc").textContent = `${hc52} · ${hcRes}`;
+  document.getElementById("calc-cap").textContent = `${cap} ч команды против ${demand} ч`;
+  document.getElementById("calc-hc").textContent = `${hc52} чел.`;
+  document.getElementById("calc-hc-res").textContent = `с резервом +20%: ${hcRes} чел.`;
 }
 
 function setupModal() {
