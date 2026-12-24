@@ -781,6 +781,12 @@ input[type="range"]::-moz-range-thumb {
   border-top: 1px solid var(--line);
 }
 
+.calc-stats .mini-label {
+  min-height: 32px;
+  display: flex;
+  align-items: flex-end;
+}
+
 .calc-stats strong {
   display: block;
   font-size: 20px;
